@@ -1,0 +1,3 @@
+# .agentware.toml — submission metadata (Agentware hackathon)
+track = "T4 Browser Agent"
+pitch = "Watchpost: an unattended web-change sentinel that snapshots watched pages, verifies every change with a second look, and files a digest — and proves it knows when to stop."
