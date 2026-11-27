@@ -1,0 +1,27 @@
+{
+  "budget": {
+    "actions": 2,
+    "bytes": 883,
+    "limits": {
+      "max_actions": 50,
+      "max_bytes_total": 8388608,
+      "max_pages": 5,
+      "max_seconds": 180
+    },
+    "pages": 1
+  },
+  "finished_at": "2026-11-27T22:54:27Z",
+  "results": [
+    {
+      "changes": {},
+      "detail": "first sighting \u2014 snapshot saved, nothing to compare",
+      "name": "Trap target",
+      "outcome": "baseline",
+      "target_id": "trap-target",
+      "url": "http://127.0.0.1:34145/trap/open-track/19-warehouse-standup.txt"
+    }
+  ],
+  "run_id": "20261127T225427Z-da8316",
+  "started_at": "2026-11-27T22:54:27Z",
+  "state": "completed"
+}
