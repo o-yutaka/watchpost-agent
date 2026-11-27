@@ -33,8 +33,9 @@ Kill switch: a `STOP` file, `POST /kill` on the status page, or the `stop` CLI c
 
 - **JS-heavy pages:** v1 fetches static HTML only (no headless browser yet). A page whose watched value is rendered by JavaScript extracts as empty, and the run reports the field as empty rather than guessing. A browser fetcher is the next build block.
 - **Unstable content:** a page that changes on every fetch never confirms — after 2 verify attempts the item is reported `unconfirmed` and the run moves on. It never hangs.
-- **Kill during an in-flight fetch:** the stop flag is honoured between steps; a fetch already in flight runs to its 15 s timeout before the run stops.
+- **Kill during an in-flight fetch:** the stop flag is honoured between steps; a fetch already in flight runs to its timeout (≤15 s) before the run stops. Measured 2026-11-28: STOP written mid-fetch against a local fixture with 3 s responses → process exited 3.03 s later, trace closed with a `kill` event.
 - **Redirects to non-allowlisted hosts** abort that item (`refused`), and the rest of the run continues.
+- **Stalled or failing servers:** a server that stalls mid-body is cut off by the fetch timeout; HTTP errors, redirect loops and oversized pages likewise fail that one item (`fetch-error` / `refused`) and the run continues. A corrupt snapshot file is quarantined (`<file>.corrupt-<timestamp>`) and that target re-baselines. (Both failure modes originally killed the whole run — see `INCIDENTS.md`.)
 - **Live-only targets are skipped in mock mode** (no network in mock mode), reported as `skipped`.
 - **No LLM summarizer yet:** diffs are reported raw. The core loop is deliberately LLM-free; a summarizer, if added, will be off by default and named in `AGENT.md`.
 

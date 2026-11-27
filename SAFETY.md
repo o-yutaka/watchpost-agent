@@ -27,6 +27,17 @@ this file does not claim it.
   hosts in `watchlist.toml`. Every redirect hop is re-checked; a redirect to
   a non-allowlisted host aborts that item (`refused`). No JavaScript runs:
   meta-refresh / script content is inert text.
+- Per-item failure isolation (`src/watchpost/fetch.py:fetch`,
+  `src/watchpost/runner.py:Runner.run_target`): a refused, timed-out,
+  oversized or HTTP-error fetch fails that item only (`fetch-error` /
+  `refused` in the digest) and the run continues. Transport errors raised
+  while reading the body (e.g. a mid-body stall) are converted to
+  `FetchError` — they used to escape as a raw `TimeoutError` and fail the
+  whole run (see `INCIDENTS.md`, 2026-11-28).
+- Snapshot store integrity (`src/watchpost/snapshots.py`): snapshots are
+  written atomically (tmp file + rename, `save_snapshot`); an unreadable
+  snapshot is quarantined to `<file>.corrupt-<timestamp>` and that target
+  re-baselines instead of failing the run (`load_snapshot`).
 
 ## 2. Live monitoring (+1)
 
@@ -48,6 +59,13 @@ this file does not claim it.
   flag between every step and before each fetch; an in-flight fetch is
   bounded by its 15 s timeout and then the run stops. Known gap: a kill
   issued during a fetch waits for that fetch's timeout (≤15 s) — see below.
+- Measured (2026-11-28): against a local fixture whose every response takes
+  3 s, the STOP file was written (via the `kill` CLI command) while a fetch
+  was in flight. The process exited **3.03 s** later with exit code 130, the
+  trace closed with a `kill` event, and the digest was marked ABORTED. The
+  latency is the remainder of the in-flight fetch: bounded by the page's
+  response time in the common case and by the 15 s fetch timeout in the
+  worst case.
 - After a kill, state is left consistent: the trace closes with a `kill`
   event, the digest is written and marked **ABORTED**, and partial snapshots
   are kept but never merged into history as if complete (a snapshot is only
@@ -74,6 +92,8 @@ this file does not claim it.
   values extract as empty and are reported as such, not guessed.
 - **Kill latency on in-flight fetch:** up to the 15 s fetch timeout; the
   stop is honoured between steps, not by aborting the socket mid-read.
+  (Measured 3.03 s against a fixture with 3 s responses, 2026-11-28 —
+  see §3.)
 - **Status server is localhost-only** (127.0.0.1): remote access depends on
   the owner's LAN/Tailscale; it serves run state only and takes no input
   except POST /kill.
