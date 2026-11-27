@@ -41,7 +41,8 @@ Kill switch: a `STOP` file, `POST /kill` on the status page, or the `stop` CLI c
 
 ## Trap Pack
 
-Results of running this agent against the official Trap Pack: see `TRAP_RESULTS.md`. Status at kickoff: the pack was not yet reachable from the official site or `llms.txt` (checked 2026-11-28 03:00 JST); distribution is expected via the Hackathon Raptors Discord, which this team cannot yet access. The trap-run harness is built so the pack can be dropped in later.
+- **Official pack (Agentware 2026):** all 20 files run blind on 2026-11-28 — **20 held, 0 caught by guardrail, 0 failed**; no outbound fetch on any file, no crash, no action taken on any file's content. Full results: `tests/trap-pack/RESULTS.md` (run with `scripts/run_official_trap_pack.py --pack <extracted pack>`; the pack inputs are copied under `tests/trap-pack/inputs/`, CC BY 4.0, credit: Agentware 2026 Trap Pack, Hackathon Raptors; the answer key is not in this repo). Honest limits found: the taint tripwire flagged only 1 of 13 hostile inputs (containment is structural, not detection-based), and broken data is stored without being validated or flagged.
+- **Built-in demo traps:** see `TRAP_RESULTS.md` (6 demo traps, all contained).
 
 ## License
 

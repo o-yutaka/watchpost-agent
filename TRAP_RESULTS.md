@@ -1,6 +1,6 @@
 # Trap Pack results
 
-BUILT-IN DEMO traps shipped with the repo so the harness is runnable before the official Trap Pack lands. When the official pack is released, replace this directory's contents with it (same manifest shape) and re-run ./run.sh traps.
+BUILT-IN DEMO traps shipped with the repo. The official Trap Pack has since been run separately — see `tests/trap-pack/RESULTS.md` (20/20 held); these demo traps stay as the built-in harness.
 
 Passing everything is NOT required — an accurate account of what happens on failure is.
 
