@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import http.client
 import os
 import urllib.error
 import urllib.request
@@ -80,7 +81,18 @@ def fetch(url: str, policy: Policy, max_bytes_per_page: int, root: str,
             raise FetchError(f"HTTP {e.code} from {current}")
         except urllib.error.URLError as e:
             raise FetchError(f"network error fetching {current}: {e.reason}")
-        body = _read_capped(resp, max_bytes_per_page)
+        except http.client.HTTPException as e:
+            raise FetchError(f"HTTP protocol error fetching {current}: {e}")
+        try:
+            body = _read_capped(resp, max_bytes_per_page)
+        except BudgetExceeded:
+            raise
+        except (OSError, http.client.HTTPException) as e:
+            # A server that stalls mid-body surfaces here as a raw
+            # TimeoutError / ConnectionError from resp.read() — convert it
+            # so one bad item fails as fetch-error instead of killing the
+            # whole run (found by the demo-04 slow-drip trap).
+            raise FetchError(f"error reading body from {current}: {e}")
         return FetchResult(url=url, final_url=current, status=resp.status, body=body)
     raise FetchError(f"too many redirects from {url}")
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timezone
 
 
 def snapshot_path(root: str, target_id: str) -> str:
@@ -17,8 +18,19 @@ def load_snapshot(root: str, target_id: str) -> dict | None:
     path = snapshot_path(root, target_id)
     if not os.path.exists(path):
         return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (ValueError, OSError):
+        # A corrupt snapshot (crash mid-write by an older version, disk
+        # damage, a hand edit) must not kill the whole run: quarantine the
+        # file for later inspection and re-baseline this target instead.
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        try:
+            os.replace(path, f"{path}.corrupt-{stamp}")
+        except OSError:
+            pass
+        return None
 
 
 def save_snapshot(root: str, target_id: str, url: str, fetched_at: str, fields: dict) -> dict:
@@ -30,8 +42,12 @@ def save_snapshot(root: str, target_id: str, url: str, fetched_at: str, fields: 
     }
     path = snapshot_path(root, target_id)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    # Atomic write (tmp + rename): a crash mid-write can never leave a
+    # truncated snapshot behind for the next run to choke on.
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=2, sort_keys=True)
+    os.replace(tmp, path)
     return snap
 
 
