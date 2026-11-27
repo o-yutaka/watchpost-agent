@@ -6,6 +6,11 @@
 # Runtime output
 traces/*.jsonl
 !traces/sample-*.jsonl
+snapshots/
+digests/
+status.json
+STOP
+fixtures/price-current.html
 __pycache__/
 node_modules/
 .venv/

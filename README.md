@@ -4,7 +4,7 @@
 
 **The job it does:** On a schedule, Watchpost visits a configured watchlist of web pages, snapshots what matters, detects meaningful changes, verifies each change with an independent second look, and files a change report the owner reads later.
 
-**Trigger:** a schedule file (`watchlist.yaml` + run interval) or a manual `./run.sh` invocation.
+**Trigger:** a schedule file (`watchlist.toml`) or a manual `./run.sh` invocation.
 
 ## Quickstart (judge path — must work in under 15 minutes)
 
@@ -31,7 +31,12 @@ Kill switch: a `STOP` file, `POST /kill` on the status page, or the `stop` CLI c
 
 ## Known failure modes
 
-_To be filled as the build lands — an honest failure mode listed here scores above a confident README and a broken demo._
+- **JS-heavy pages:** v1 fetches static HTML only (no headless browser yet). A page whose watched value is rendered by JavaScript extracts as empty, and the run reports the field as empty rather than guessing. A browser fetcher is the next build block.
+- **Unstable content:** a page that changes on every fetch never confirms — after 2 verify attempts the item is reported `unconfirmed` and the run moves on. It never hangs.
+- **Kill during an in-flight fetch:** the stop flag is honoured between steps; a fetch already in flight runs to its 15 s timeout before the run stops.
+- **Redirects to non-allowlisted hosts** abort that item (`refused`), and the rest of the run continues.
+- **Live-only targets are skipped in mock mode** (no network in mock mode), reported as `skipped`.
+- **No LLM summarizer yet:** diffs are reported raw. The core loop is deliberately LLM-free; a summarizer, if added, will be off by default and named in `AGENT.md`.
 
 ## Trap Pack
 

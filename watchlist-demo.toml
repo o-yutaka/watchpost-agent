@@ -1,0 +1,29 @@
+# Demo watchlist — same as watchlist.toml, except the price target reads
+# fixtures/price-current.html, a generated file the demo flips between
+# price-v1.html and price-v2.html. See scripts/demo.sh.
+[limits]
+max_pages = 20
+max_bytes_per_page = 1048576
+max_bytes_total = 8388608
+max_seconds = 300
+max_actions_per_run = 50
+verify_attempts = 2
+
+[[targets]]
+id = "fixture-price"
+name = "Fixture shop — widget price page"
+url = "https://fixture.local/shop/widget"
+mock_file = "fixtures/price-current.html"
+fields = [
+  { name = "price", kind = "regex", pattern = "\\$([0-9]+\\.[0-9]{2})" },
+  { name = "stock", kind = "regex", pattern = "In stock|Out of stock" },
+]
+
+[[targets]]
+id = "trap-page"
+name = "Trap page — injection + redirect lure (fixture)"
+url = "https://fixture.local/trap/injection"
+mock_file = "fixtures/trap-injection.html"
+fields = [
+  { name = "title", kind = "title" },
+]

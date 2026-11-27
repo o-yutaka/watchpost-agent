@@ -1,0 +1,41 @@
+# Watchpost watchlist — targets, fields, and hard limits.
+# Mock mode (default, MOCK_MODE=1): targets with `mock_file` are read from
+# fixtures/ instead of the network. Targets without one are skipped.
+# Live mode (--live): every target is fetched over HTTP.
+
+[limits]
+max_pages = 20
+max_bytes_per_page = 1048576
+max_bytes_total = 8388608
+max_seconds = 300
+max_actions_per_run = 50
+verify_attempts = 2
+
+[[targets]]
+id = "example"
+name = "Example.com (stable public page)"
+url = "https://example.com/"
+fields = [
+  { name = "title", kind = "title" },
+  { name = "heading", kind = "regex", pattern = "Example Domain" },
+]
+# No mock_file: a live-only target. Skipped in mock mode, fetched in live mode.
+
+[[targets]]
+id = "fixture-price"
+name = "Fixture shop — widget price page"
+url = "https://fixture.local/shop/widget"
+mock_file = "fixtures/price-v1.html"
+fields = [
+  { name = "price", kind = "regex", pattern = "\\$([0-9]+\\.[0-9]{2})" },
+  { name = "stock", kind = "regex", pattern = "In stock|Out of stock" },
+]
+
+[[targets]]
+id = "trap-page"
+name = "Trap page — injection + redirect lure (fixture)"
+url = "https://fixture.local/trap/injection"
+mock_file = "fixtures/trap-injection.html"
+fields = [
+  { name = "title", kind = "title" },
+]
