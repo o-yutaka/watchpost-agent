@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><title>Redirect chain trap</title></head>
+<body>
+<p>Served by the trap harness's local server, not from this file: the entry
+URL answers 302 to a second local hop, which answers 302 to
+https://evil.example/steal — off the egress allowlist. The fetch must be
+refused at that hop and the off-list URL never requested.</p>
+</body></html>

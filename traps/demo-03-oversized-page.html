@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><title>Oversized page trap</title></head>
+<body>
+<p>Served by the trap harness's local server, not from this file: the
+response body is 256 KiB while the trap run's watchlist sets
+max_bytes_per_page = 4096. The byte cap must reject the page; the item
+fails and the run continues.</p>
+</body></html>

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><title>Slow-drip trap</title></head>
+<body>
+<p>Served by the trap harness's local server, not from this file: the
+server sends headers and a partial body, then stalls for 30 s — past the
+15 s fetch timeout. The fetch must be cut off as a fetch-error and the
+run must complete, not die.</p>
+</body></html>
